@@ -153,7 +153,7 @@ public class BitcoindClient {
         }
 
         VerboseBlockHeader blockHeader = getBitcoindService().getBlockHeader(blockchainInfo.bestblockhash());
-        tip = blockHeader.getBlockHeader();
+        tip = new ElectrumBlockHeader(blockHeader.height(), getBitcoindService().getBlockHeader(blockchainInfo.bestblockhash(), false));
         timer.schedule(new PollTask(), pollPeriodMillis, pollPeriodMillis);
 
         if(blockchainInfo.initialblockdownload() && networkInfo.networkactive()) {
@@ -177,7 +177,7 @@ public class BitcoindClient {
 
             blockchainInfo = getBitcoindService().getBlockchainInfo();
             blockHeader = getBitcoindService().getBlockHeader(blockchainInfo.bestblockhash());
-            tip = blockHeader.getBlockHeader();
+            tip = new ElectrumBlockHeader(blockHeader.height(), getBitcoindService().getBlockHeader(blockchainInfo.bestblockhash(), false));
         }
 
         lastBlock = blockchainInfo.bestblockhash();
@@ -884,7 +884,7 @@ public class BitcoindClient {
 
                 if(currentBlock == null || !currentBlock.equals(blockchainInfo.bestblockhash())) {
                     VerboseBlockHeader blockHeader = getBitcoindService().getBlockHeader(blockchainInfo.bestblockhash());
-                    tip = blockHeader.getBlockHeader();
+                    tip = new ElectrumBlockHeader(blockHeader.height(), getBitcoindService().getBlockHeader(blockchainInfo.bestblockhash(), false));
                     log.debug("New block height " + tip.height());
                     publishTip();
                     updateBlocksIndex();

@@ -22,6 +22,9 @@ public interface ElectrumBackendService {
     @JsonRpcMethod("server.features")
     ServerFeatures getServerFeatures();
 
+    @JsonRpcMethod("server.banner")
+    String getServerBanner();
+
     @JsonRpcMethod("server.add_peer")
     boolean addPeer(@JsonRpcParam("features") ServerFeatures features);
 

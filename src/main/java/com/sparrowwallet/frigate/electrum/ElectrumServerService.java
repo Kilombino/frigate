@@ -150,7 +150,20 @@ public class ElectrumServerService {
     @JsonRpcMethod("server.banner")
     public String getServerBanner() {
         checkVersionNegotiated();
-        String generated = Frigate.SERVER_NAME + " " + Frigate.SERVER_VERSION + (bitcoindClient != null ? "\n" + bitcoindClient.getNetworkInfo().subversion() + (bitcoindClient.getNetworkInfo().networkactive() ? "" : " (disconnected)") : "");
+        // BLAKE2b deployment: prefer the backend's (Fulcrum's) banner and say Silent Payments are on.
+        if(electrumBackendService != null) {
+            try {
+                String backendBanner = electrumBackendService.getServerBanner();
+                if(backendBanner != null && !backendBanner.isBlank()) {
+                    return backendBanner.contains("Silent Payment") ? backendBanner : backendBanner + "\n\nSilent Payment activated";
+                }
+            } catch(Exception e) {
+                log.debug("Backend does not support server.banner, returning local response");
+            }
+        }
+        String generated = Frigate.SERVER_NAME + " " + Frigate.SERVER_VERSION + (bitcoindClient != null ? "\n" + bitcoindClient.getNetworkInfo().subversion() + (bitcoindClient.getNetworkInfo().networkactive() ? "" : " (disconnected)") : "")
+                + "\n\nSilent Payment activated"
+                + "\n\nYou need Shrike (Sparrow fork with Silent Payments): https://github.com/privkeyio/shrike/releases";
         return ServerBanner.get(Config.get().getServer().getBannerFileObj(), generated);
     }
 
