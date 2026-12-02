@@ -2,6 +2,25 @@
 
 # Frigate Electrum Server
 
+> **This is Frigate adapted to Bitcoin BLAKE2b.**
+> It is [sparrowwallet/frigate](https://github.com/sparrowwallet/frigate) (upstream tag `1.6.2`) with a small patch on the `blake2b` branch, so that it serves Silent Payments on Bitcoin BLAKE2b.
+>
+> What changes:
+> - The `drongo` submodule points to [privkeyio/drongo](https://github.com/privkeyio/drongo), which understands the 164-byte version 2 block headers and their BLAKE2b proof of work.
+> - The chain tip sent with `blockchain.headers.subscribe` and new block notifications is the raw header from the node (164 bytes), not one rebuilt from the verbose fields (which would be the 80-byte form).
+> - `server.banner` is taken from the backend Electrum server when it has one, with a "Silent Payment activated" line added.
+>
+> It needs a Bitcoin BLAKE2b node (`txindex=1`) and, for ordinary Electrum requests, a BLAKE2b-aware Electrum backend set in `backendElectrumServer`, such as [privkeyio/Fulcrum](https://github.com/privkeyio/Fulcrum) or [Kilombino/Fulcrum](https://github.com/Kilombino/Fulcrum) (branch `blake2b-headers`). Wallets need BLAKE2b header support too, for example [Shrike](https://github.com/privkeyio/shrike).
+>
+> Build (Java 25):
+> ```shell
+> git clone --recursive -b blake2b https://github.com/Kilombino/frigate.git
+> cd frigate
+> ./gradlew installDist
+> ./build/install/frigate/bin/frigate
+> ```
+> Configuration is the same as upstream (see below). All credit for Frigate goes to its upstream authors; the license is unchanged (see [LICENSE](LICENSE)).
+
 Frigate is an Electrum server for [Silent Payments](https://github.com/bitcoin/bips/blob/master/bip-0352.mediawiki) (BIP352).
 It performs Silent Payments scanning server-side using ephemeral client keys, returning discovered transactions to clients over an extension to the Electrum JSON-RPC protocol.
 Scanning runs in-database with optional GPU acceleration, supporting both single-user instances on commodity hardware and multi-user public servers.
