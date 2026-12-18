@@ -60,6 +60,9 @@ public interface BitcoindClientService {
     @JsonRpcMethod("getrawtransaction")
     Object getRawTransaction(@JsonRpcParam("txid") String txid, @JsonRpcParam("verbose") boolean verbose);
 
+    @JsonRpcMethod("gettxout")
+    Map<String, Object> getTxOut(@JsonRpcParam("txid") String txid, @JsonRpcParam("n") int n, @JsonRpcParam("include_mempool") boolean includeMempool);
+
     @JsonRpcMethod("gettransaction")
     Map<String, Object> getTransaction(@JsonRpcParam("txid") String txid, @JsonRpcParam("include_watchonly") boolean includeWatchOnly, @JsonRpcParam("verbose") boolean verbose);
 
