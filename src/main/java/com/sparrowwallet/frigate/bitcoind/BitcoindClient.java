@@ -807,6 +807,12 @@ public class BitcoindClient {
      */
     private Script getScriptPubKey(BitcoindClientService bitcoindClientService, HexFormat hexFormat, HashIndex hashIndex, boolean retry) {
         Script scriptPubKey = getFromScriptPubKeyCache(hashIndex);
+        if(scriptPubKey == null && !retry) {
+            //mempool path: the output a mempool transaction spends is, unless its parent is also unconfirmed, still in the UTXO set.
+            //gettxout reads the chainstate, where getrawtransaction reads the whole parent from the block files through the txindex,
+            //which on a large mempool of many-input transactions means millions of random block reads
+            scriptPubKey = getScriptPubKeyFromUtxoSet(bitcoindClientService, hexFormat, hashIndex);
+        }
         if(scriptPubKey == null) {
             try {
                 Supplier<String> fetch = () -> (String)bitcoindClientService.getRawTransaction(hashIndex.getHash().toString(), false);
@@ -828,6 +834,21 @@ public class BitcoindClient {
         }
 
         return scriptPubKey;
+    }
+
+    @SuppressWarnings("unchecked")
+    private Script getScriptPubKeyFromUtxoSet(BitcoindClientService bitcoindClientService, HexFormat hexFormat, HashIndex hashIndex) {
+        try {
+            Map<String, Object> txOut = bitcoindClientService.getTxOut(hashIndex.getHash().toString(), (int)hashIndex.getIndex(), false);
+            if(txOut != null && txOut.get("scriptPubKey") instanceof Map<?, ?> spk && spk.get("hex") instanceof String hex) {
+                addtoScriptPubKeyCache(hashIndex.getHash(), (int)hashIndex.getIndex(), hexFormat.parseHex(hex));
+                return getFromScriptPubKeyCache(hashIndex);
+            }
+        } catch(Exception e) {
+            log.debug("gettxout failed for " + hashIndex.getHash() + ":" + hashIndex.getIndex() + ", falling back to getrawtransaction", e);
+        }
+
+        return null;
     }
 
     /**
